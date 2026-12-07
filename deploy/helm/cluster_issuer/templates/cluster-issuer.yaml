@@ -14,6 +14,19 @@ spec:
             apiTokenSecretRef:
               name: cert-manager-cloudflare
               key: CloudflareApiToken
+{{- if .Values.extraZone }}
+      # Zones in a DIFFERENT Cloudflare account: the token above can't see
+      # them, so a second solver matches those domains explicitly and uses
+      # the other account's token.
+      - selector:
+          dnsZones:
+            - {{ .Values.extraZone }}
+        dns01:
+          cloudflare:
+            apiTokenSecretRef:
+              name: {{ .Values.extraTokenSecret }}
+              key: CloudflareApiToken
+{{- end }}
 ---
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
@@ -31,3 +44,16 @@ spec:
             apiTokenSecretRef:
               name: cert-manager-cloudflare
               key: CloudflareApiToken
+{{- if .Values.extraZone }}
+      # Zones in a DIFFERENT Cloudflare account: the token above can't see
+      # them, so a second solver matches those domains explicitly and uses
+      # the other account's token.
+      - selector:
+          dnsZones:
+            - {{ .Values.extraZone }}
+        dns01:
+          cloudflare:
+            apiTokenSecretRef:
+              name: {{ .Values.extraTokenSecret }}
+              key: CloudflareApiToken
+{{- end }}
